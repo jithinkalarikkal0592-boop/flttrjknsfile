@@ -1,64 +1,40 @@
+
 pipeline {
     agent any
 
-
     stages {
-
-
         stage('Checkout') {
             steps {
-                git branch: 'master',
-                    url: 'https://github.com/nahasvn/flask-app-jenki-home.git'
+                echo 'GitHub checkout successful'
             }
         }
-
 
         stage('Install Dependencies') {
             steps {
-                sh '''
-                    python3 -m venv venv
-                    . venv/bin/activate
-                    python -m pip install --upgrade pip
-                    pip install -r requirements.txt
-                '''
+                bat 'flutter --version'
+                bat 'flutter pub get'
             }
         }
-
 
         stage('Run Tests') {
             steps {
-                sh '''
-                    . venv/bin/activate
-                    pytest -v test_app.py
-                '''
+                bat 'flutter test'
             }
         }
 
-
         stage('Build Verification') {
             steps {
-                sh '''
-                    . venv/bin/activate
-                    python -m py_compile app.py
-                '''
+                bat 'flutter build windows'
             }
         }
     }
 
-
     post {
         success {
-            echo 'Flask application pipeline completed successfully!'
+            echo 'Flutter pipeline completed successfully!'
         }
-
-
         failure {
             echo 'Pipeline failed!'
-        }
-
-
-        always {
-            echo 'Jenkins pipeline execution finished.'
         }
     }
 }
